@@ -1,0 +1,1537 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angel Lozano — Tecnólogo en Producción Multimedia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════
+   VARIABLES GLOBALES
+══════════════════════════════════════════════════════════ */
+:root {
+  --bg:       #080706;
+  --bg2:      #0d0b09;
+  --cream:    #F2EDE3;
+  --sand:     #C0B09A;
+  --dim:      rgba(242,237,227,0.45);
+  --border:   rgba(242,237,227,0.08);
+  --bh:       rgba(242,237,227,0.18);
+
+  /* ── Acento principal (amarillo punk) ── */
+  --ac:       #E8FF00;
+  --ac2:      #FF2D55;
+  --ac3:      #0AFF8A;
+  --acg:      rgba(232,255,0,0.20);
+  --ac2g:     rgba(255,45,85,0.20);
+  --ac3g:     rgba(10,255,138,0.15);
+
+  --ease:     cubic-bezier(0.16,1,0.3,1);
+  --spring:   cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* ══════════════════════════════════════════════════════════
+   RESET
+══════════════════════════════════════════════════════════ */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html,body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--cream); font-family:'DM Sans',sans-serif; }
+
+/* ══════════════════════════════════════════════════════════
+   CURSOR PERSONALIZADO
+══════════════════════════════════════════════════════════ */
+* { cursor:none !important; }
+#cur-dot {
+  position:fixed; top:0; left:0; z-index:9999; width:10px; height:10px;
+  background:var(--ac); border-radius:50%; pointer-events:none;
+  transform:translate(-50%,-50%); mix-blend-mode:difference;
+  transition:width .2s, height .2s;
+}
+#cur-ring {
+  position:fixed; top:0; left:0; z-index:9998; width:34px; height:34px;
+  border:1px solid var(--ac); border-radius:50%; pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:width .3s var(--ease), height .3s var(--ease), opacity .3s, border-color .5s;
+  opacity:.5;
+}
+body:has(a:hover) #cur-ring,
+body:has(button:hover) #cur-ring,
+body:has(.proj-card:hover) #cur-ring { width:60px; height:60px; opacity:.2; }
+
+/* ══════════════════════════════════════════════════════════
+   GRAIN + SCANLINES
+══════════════════════════════════════════════════════════ */
+#grain {
+  position:fixed; inset:0; pointer-events:none; z-index:1001;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.045; animation:grain .12s steps(1) infinite;
+}
+@keyframes grain {
+  0%  { transform:translate(0,0); }   25% { transform:translate(-2px,1px); }
+  50% { transform:translate(1px,-2px); } 75% { transform:translate(2px,1px); }
+  100%{ transform:translate(-1px,2px); }
+}
+#scanlines {
+  position:fixed; inset:0; pointer-events:none; z-index:1000;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0,rgba(0,0,0,.03) 1px,transparent 1px,transparent 3px);
+}
+
+/* ══════════════════════════════════════════════════════════
+   VELO DE TRANSICIÓN
+══════════════════════════════════════════════════════════ */
+#veil {
+  position:fixed; inset:0; z-index:5000; pointer-events:none;
+  opacity:0; background:var(--ac); transform:scaleY(0); transform-origin:top;
+}
+#veil.flash { animation:vflash .5s var(--ease) forwards; }
+@keyframes vflash {
+  0%  { opacity:0; transform:scaleY(0); transform-origin:top; }
+  40% { opacity:.1; transform:scaleY(1); transform-origin:top; }
+  60% { opacity:.06; transform:scaleY(1); transform-origin:bottom; }
+  100%{ opacity:0; transform:scaleY(0); transform-origin:bottom; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   UI FIJA — barra progreso / label / logo
+══════════════════════════════════════════════════════════ */
+#prog {
+  position:fixed; top:0; left:0; height:2px;
+  background:var(--ac); box-shadow:0 0 14px var(--acg);
+  z-index:950; width:0%; transition:width .8s var(--ease);
+}
+#plabel {
+  position:fixed; top:1.8rem; left:2.5rem;
+  font-family:'Space Mono',monospace; font-size:.52rem;
+  letter-spacing:4px; text-transform:uppercase; color:var(--sand); z-index:900;
+}
+#logo {
+  position:fixed; top:1.65rem; right:2.5rem;
+  font-family:'Bebas Neue',sans-serif; font-size:1.1rem;
+  color:rgba(242,237,227,.38); letter-spacing:2px; z-index:900;
+}
+#logo span { color:var(--ac); }
+
+/* ══════════════════════════════════════════════════════════
+   FLECHAS NAV
+══════════════════════════════════════════════════════════ */
+.nav-arr {
+  position:fixed; top:50%; transform:translateY(-50%);
+  z-index:900; width:48px; height:48px;
+  background:rgba(8,7,6,.7); border:1px solid var(--bh);
+  color:var(--cream); display:flex; align-items:center; justify-content:center;
+  backdrop-filter:blur(10px);
+  transition:background .3s, color .3s, border-color .3s, transform .3s var(--spring), opacity .4s, box-shadow .3s;
+}
+.nav-arr:hover { background:var(--ac); color:#000; border-color:var(--ac); transform:translateY(-50%) scale(1.1); box-shadow:0 0 18px var(--acg); }
+#arr-p { left:1rem; opacity:0; pointer-events:none; }
+#arr-p.show { opacity:1; pointer-events:auto; }
+#arr-n { right:1rem; }
+
+/* ══════════════════════════════════════════════════════════
+   PUNTOS DE NAVEGACIÓN
+══════════════════════════════════════════════════════════ */
+#nav-dots { position:fixed; bottom:1.8rem; left:50%; transform:translateX(-50%); display:flex; gap:.75rem; z-index:900; }
+.dot { width:6px; height:6px; border:1px solid var(--sand); background:transparent; transition:all .4s var(--ease); }
+.dot.on { background:var(--ac); border-color:var(--ac); transform:scale(1.8); box-shadow:0 0 8px var(--acg); }
+
+/* ══════════════════════════════════════════════════════════
+   VIEWPORT + STRIP
+══════════════════════════════════════════════════════════ */
+#vp { position:fixed; inset:0; overflow:hidden; z-index:10; }
+#strip { display:flex; height:100%; width:max-content; transition:transform .85s var(--ease); will-change:transform; }
+.panel { width:100vw; height:100vh; flex-shrink:0; position:relative; overflow:hidden; display:flex; align-items:center; }
+
+/* ══════════════════════════════════════════════════════════
+   ANIMACIONES REVEAL
+══════════════════════════════════════════════════════════ */
+.rv { opacity:0; transform:translateY(22px); transition:opacity .75s var(--ease), transform .75s var(--ease); }
+.rv.vis { opacity:1; transform:translateY(0); }
+.rv[data-d="1"]{transition-delay:.08s} .rv[data-d="2"]{transition-delay:.18s}
+.rv[data-d="3"]{transition-delay:.28s} .rv[data-d="4"]{transition-delay:.40s}
+.rv[data-d="5"]{transition-delay:.52s}
+@keyframes rvk { to { opacity:1; transform:translateY(0); } }
+
+/* ══════════════════════════════════════════════════════════
+   COMPONENTES COMPARTIDOS
+══════════════════════════════════════════════════════════ */
+.sec-head { display:flex; align-items:flex-end; gap:1.5rem; width:100%; margin-bottom:clamp(1.5rem,3.5vh,3rem); }
+.sec-num { font-family:'Bebas Neue',sans-serif; font-size:5rem; color:rgba(242,237,227,.04); line-height:1; flex-shrink:0; }
+.sec-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.4rem,4vw,4.6rem); line-height:1; }
+.sec-title em { font-family:'DM Serif Display',serif; font-style:italic; color:var(--ac); text-shadow:0 0 20px var(--acg); }
+.sec-line { flex:1; height:1px; background:var(--border); align-self:center; }
+
+.tag {
+  display:inline-flex; align-items:center; gap:.55rem;
+  font-family:'Space Mono',monospace; font-size:.52rem; letter-spacing:4px; text-transform:uppercase; color:var(--ac);
+  margin-bottom:clamp(.7rem,1.8vh,1.4rem);
+}
+.tag::before { content:''; width:20px; height:1px; background:var(--ac); box-shadow:0 0 6px var(--acg); }
+
+/* Botón punk base */
+.btn-pk {
+  display:inline-flex; align-items:center; gap:.75rem;
+  padding:.85rem 2rem; border:1px solid var(--ac); color:var(--ac);
+  font-family:'Space Mono',monospace; font-size:.58rem; letter-spacing:3px; text-transform:uppercase; font-weight:700;
+  position:relative; overflow:hidden; background:transparent; text-decoration:none;
+  clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition:color .3s, box-shadow .3s;
+}
+.btn-pk::before { content:''; position:absolute; inset:0; background:var(--ac); transform:translateX(-105%); transition:transform .38s var(--ease); z-index:0; }
+.btn-pk:hover { color:#000; box-shadow:0 0 28px var(--acg); }
+.btn-pk:hover::before { transform:translateX(0); }
+.btn-pk span, .btn-pk svg { position:relative; z-index:1; }
+
+/* ══════════════════════════════════════════════════════════
+   ████  PANEL 0 — HERO  ████
+══════════════════════════════════════════════════════════ */
+#p0 { padding:0 5vw; }
+
+.hero-bg-txt {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  font-family:'Bebas Neue',sans-serif; font-size:clamp(8rem,17vw,20rem);
+  color:transparent; -webkit-text-stroke:1px rgba(232,255,0,.035);
+  white-space:nowrap; pointer-events:none; user-select:none; letter-spacing:-.02em;
+  animation:bgdrift 20s ease-in-out infinite alternate;
+}
+@keyframes bgdrift {
+  0%  { transform:translate(-50%,-50%) skewX(0deg); }
+  50% { transform:translate(-50%,-51%) skewX(.4deg); }
+  100%{ transform:translate(-50%,-49%) skewX(-.4deg); }
+}
+
+/* Líneas angulares de fondo */
+.hero-deco { position:absolute; inset:0; pointer-events:none; overflow:hidden; opacity:.04; }
+.hero-deco::before { content:''; position:absolute; top:-50%; left:58%; width:1px; height:200%; background:var(--ac); transform:rotate(14deg); }
+.hero-deco::after  { content:''; position:absolute; top:-50%; left:63%; width:1px; height:200%; background:var(--ac); transform:rotate(14deg); opacity:.5; }
+
+.hero-grid {
+  display:grid;
+  /* ── Columna izquierda texto | Derecha foto MÁS GRANDE ── */
+  grid-template-columns:1fr 1.15fr;
+  width:100%; height:100%; align-items:center; gap:4vw; position:relative; z-index:2;
+}
+
+.hero-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3.2rem,7.2vw,8.2rem); line-height:.92; letter-spacing:-.01em;
+  opacity:0; transform:translateY(28px);
+  animation:rvk .9s .35s var(--ease) forwards;
+}
+.hero-title .ac {
+  font-family:'DM Serif Display',serif; font-style:italic;
+  color:var(--ac); text-shadow:0 0 24px var(--acg); display:block;
+}
+
+.hero-desc {
+  font-size:clamp(.82rem,1.4vh,.93rem); font-weight:300; color:var(--dim);
+  line-height:1.8; max-width:460px; margin-top:clamp(.8rem,2vh,1.4rem);
+  opacity:0; transform:translateY(18px);
+  animation:rvk .75s .58s var(--ease) forwards;
+}
+
+.hero-chips {
+  display:flex; flex-wrap:wrap; gap:.4rem; margin-top:clamp(.7rem,1.8vh,1.3rem);
+  opacity:0; animation:rvk .7s 1s var(--ease) forwards;
+}
+.chip {
+  font-family:'Space Mono',monospace; font-size:.48rem; letter-spacing:2px; text-transform:uppercase;
+  border:1px solid rgba(242,237,227,.1); padding:.26rem .6rem; color:rgba(242,237,227,.32);
+  transition:border-color .35s, color .35s, background .35s;
+}
+.chip:hover { border-color:var(--ac); color:var(--ac); background:rgba(232,255,0,.05); }
+
+.hero-cta { margin-top:clamp(.9rem,2.4vh,1.9rem); opacity:0; animation:rvk .7s .8s var(--ease) forwards; }
+
+/* ── FOTO HERO — GRANDE, SIN DEFORMACIÓN ── */
+.hero-right {
+  display:flex; align-items:center; justify-content:center;
+  height:100%; padding:3.5vh 0;
+  opacity:0; animation:rvk .9s .44s var(--ease) forwards;
+}
+
+.photo-frame {
+  position:relative;
+  /* Tamaño notablemente mayor */
+  width:min(440px, 40vw);
+  /* Ratio fijo 3/4 — nunca se deforma */
+  aspect-ratio:3/4;
+  animation:float 7s ease-in-out infinite;
+  flex-shrink:0;
+}
+@keyframes float {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  33%     { transform:translateY(-10px) rotate(.2deg); }
+  66%     { transform:translateY(5px) rotate(-.18deg); }
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   object-fit:cover garantiza proporciones correctas
+   en CUALQUIER pantalla sin deformar la imagen.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.photo-frame img {
+  width:100%; height:100%;
+  object-fit:cover;         /* ← NUNCA se deforma */
+  object-position:center top;
+  display:block;
+  filter:contrast(1.05) saturate(.88) brightness(.96);
+  border-radius:3px;
+  box-shadow:0 0 50px rgba(232,255,0,.1), 0 40px 80px rgba(0,0,0,.6);
+}
+
+/* Esquinas decorativas */
+.fc { position:absolute; width:28px; height:28px; border-color:var(--ac); border-style:solid; }
+.fc-tl { top:-6px; left:-6px; border-width:2px 0 0 2px; }
+.fc-br { bottom:-6px; right:-6px; border-width:0 2px 2px 0; }
+.fc-tr { top:-6px; right:-6px; border-width:2px 2px 0 0; opacity:.35; }
+.fc-bl { bottom:-6px; left:-6px; border-width:0 0 2px 2px; opacity:.35; }
+
+.photo-badge {
+  position:absolute; bottom:-11px; left:-11px;
+  background:var(--ac); color:#000;
+  font-family:'Bebas Neue',sans-serif; font-size:.95rem; letter-spacing:3px;
+  padding:.4rem 1rem; box-shadow:0 8px 24px var(--acg);
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+.photo-side {
+  position:absolute; right:-2.6rem; top:50%;
+  transform:translateY(-50%) rotate(90deg);
+  font-family:'Space Mono',monospace; font-size:.44rem; letter-spacing:4px; text-transform:uppercase;
+  color:rgba(242,237,227,.18); white-space:nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════
+   ████  PANEL 1 — PILARES  ████
+══════════════════════════════════════════════════════════ */
+#p1 { flex-direction:column; justify-content:center; padding:0 4vw; }
+
+.pillars { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; width:100%; }
+.pillar {
+  padding:2.4rem 1.9rem; border:1px solid var(--border); position:relative; overflow:hidden;
+  transition:transform .5s var(--ease), border-color .4s, background .4s, box-shadow .4s;
+  clip-path:polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+}
+.pillar::after { content:''; position:absolute; bottom:0; left:0; width:0; height:2px; background:var(--ac); transition:width .5s var(--ease); }
+.pillar:hover { transform:translateY(-8px); border-color:var(--ac); background:rgba(232,255,0,.025); box-shadow:0 14px 40px rgba(0,0,0,.5), 0 0 18px var(--acg); }
+.pillar:hover::after { width:100%; }
+.pillar-n { font-family:'Space Mono',monospace; font-size:.58rem; color:var(--ac); letter-spacing:3px; margin-bottom:1.5rem; }
+.pillar-ico { color:var(--ac); margin-bottom:1.4rem; transition:transform .4s var(--spring); }
+.pillar:hover .pillar-ico { transform:scale(1.1) rotate(5deg); }
+.pillar-ico svg { width:36px; height:36px; }
+.pillar h3 { font-family:'Bebas Neue',sans-serif; font-size:1.55rem; line-height:1.1; margin-bottom:.9rem; transition:color .35s; }
+.pillar:hover h3 { color:var(--ac); }
+.pillar p { font-size:.78rem; font-weight:300; color:var(--dim); line-height:1.75; }
+
+/* ══════════════════════════════════════════════════════════
+   ████  PANEL 2 — PROYECTOS  ████
+   El panel tiene scroll interno porque el contenido
+   de cada proyecto puede ser más alto que la pantalla.
+══════════════════════════════════════════════════════════ */
+#p2 { flex-direction:column; justify-content:flex-start; align-items:stretch; padding:0; overflow-y:auto; }
+
+.p2-inner { width:100%; min-height:100%; padding:5.5rem 5vw 5rem; display:flex; flex-direction:column; }
+
+/* ── Tabs ── */
+.proj-tabs { display:flex; border-bottom:1px solid var(--border); margin-bottom:2.2rem; flex-wrap:wrap; }
+.proj-tab {
+  font-family:'Space Mono',monospace; font-size:.55rem; letter-spacing:3px; text-transform:uppercase;
+  color:rgba(242,237,227,.28); padding:.65rem 1.4rem; border:none; background:none;
+  border-bottom:2px solid transparent; margin-bottom:-1px; position:relative; transition:color .3s;
+}
+.proj-tab::before { content:attr(data-n); position:absolute; top:.28rem; left:.35rem; font-size:.38rem; opacity:.35; }
+.proj-tab.on { color:var(--ac); border-bottom-color:var(--ac); }
+.proj-tab:hover:not(.on) { color:rgba(242,237,227,.6); }
+
+/* ── Stage ── */
+.proj-stage { position:relative; flex:1; }
+.proj-p { display:none; animation:pin .5s var(--ease) forwards; }
+.proj-p.on { display:block; }
+@keyframes pin { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── Header de proyecto ── */
+.proj-hd { display:flex; align-items:flex-start; gap:2.5rem; margin-bottom:2rem; flex-wrap:wrap; }
+.proj-title-blk { flex-shrink:0; }
+.proj-cat { font-family:'Space Mono',monospace; font-size:.52rem; letter-spacing:4px; text-transform:uppercase; color:var(--ac); margin-bottom:.4rem; }
+.proj-name { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.8rem,5vw,5.8rem); line-height:.9; letter-spacing:-.01em; }
+.proj-name .stroke { color:transparent; -webkit-text-stroke:1px var(--ac); }
+.proj-desc { font-size:.82rem; font-weight:300; color:var(--dim); line-height:1.82; flex:1; min-width:240px; max-width:560px; border-left:2px solid var(--ac); padding-left:1.1rem; box-shadow:-2px 0 10px -4px var(--acg); align-self:flex-start; }
+
+/* ══════════════════════════════════════════════════════════
+   PROYECTO A — PUNKINK
+══════════════════════════════════════════════════════════ */
+.punkink-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:2px; height:390px; }
+
+/* Visor PDF */
+.pdf-box {
+  position:relative; overflow:hidden; background:#080700;
+  border:1px solid rgba(232,255,0,.12);
+  clip-path:polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+}
+.pdf-box-lbl {
+  position:absolute; top:.7rem; left:.7rem; z-index:3;
+  font-family:'Space Mono',monospace; font-size:.46rem; letter-spacing:3px; text-transform:uppercase;
+  color:var(--ac); background:rgba(8,7,0,.85); padding:.28rem .55rem; border:1px solid var(--ac);
+}
+/*
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  INSTRUCCIÓN — PUNKINK PDF:
+  Reemplaza el src del <iframe> con el enlace a tu PDF.
+  Recomendado: subir a Google Drive y usar el enlace
+  de vista previa (.../view?usp=sharing → .../preview).
+  Ej: https://drive.google.com/file/d/TU_ID/preview
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
+.pdf-box iframe { width:100%; height:100%; border:none; display:block; }
+.pdf-open-btn {
+  position:absolute; bottom:.9rem; right:.9rem; z-index:3;
+  font-family:'Space Mono',monospace; font-size:.46rem; letter-spacing:2px; text-transform:uppercase;
+  color:#000; background:var(--ac); padding:.38rem .75rem; text-decoration:none;
+  clip-path:polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+  transition:box-shadow .3s, transform .3s;
+}
+.pdf-open-btn:hover { box-shadow:0 0 18px var(--acg); transform:scale(1.04); }
+
+/* Info lateral */
+.punkink-info {
+  background:var(--bg2); border:1px solid var(--border); padding:2.2rem 1.8rem;
+  display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden;
+}
+.punkink-info::before { content:'PUNK'; position:absolute; bottom:-.5rem; right:-.5rem; font-family:'Bebas Neue',sans-serif; font-size:7rem; color:transparent; -webkit-text-stroke:1px rgba(232,255,0,.04); pointer-events:none; line-height:1; }
+.pk-tags { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:1.2rem; }
+.pk-tag { font-family:'Space Mono',monospace; font-size:.44rem; letter-spacing:2px; text-transform:uppercase; border:1px solid rgba(232,255,0,.22); color:var(--ac); padding:.22rem .5rem; }
+.pk-info-title { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; letter-spacing:.05em; color:var(--ac); margin-bottom:.7rem; }
+.pk-info-body { font-size:.78rem; font-weight:300; color:var(--dim); line-height:1.8; }
+.pk-tools { border-top:1px solid var(--border); padding-top:1rem; margin-top:1.2rem; font-size:.74rem; font-weight:300; color:var(--dim); }
+.pk-tools span { font-family:'Space Mono',monospace; font-size:.46rem; letter-spacing:3px; text-transform:uppercase; color:var(--sand); display:block; margin-bottom:.3rem; }
+
+/* ══════════════════════════════════════════════════════════
+   PROYECTO B — XUANTE
+══════════════════════════════════════════════════════════ */
+.xuante-grid { display:grid; grid-template-columns:.85fr 1.15fr; gap:2px; min-height:390px; }
+
+.xuante-info {
+  background:var(--bg2); border:1px solid var(--border); padding:2rem 1.8rem;
+  display:flex; flex-direction:column; justify-content:center; position:relative; overflow:hidden;
+}
+.xuante-info::before { content:''; position:absolute; top:0; right:0; width:0; height:0; border-style:solid; border-width:0 36px 36px 0; border-color:transparent var(--ac2) transparent transparent; opacity:.35; }
+
+.ig-label { display:flex; align-items:center; gap:.65rem; margin-bottom:1.4rem; }
+.ig-label svg { width:20px; height:20px; color:var(--ac2); }
+.ig-label span { font-family:'Space Mono',monospace; font-size:.52rem; letter-spacing:3px; text-transform:uppercase; color:var(--ac2); }
+.xuante-body { font-size:.8rem; font-weight:300; color:var(--dim); line-height:1.8; margin-bottom:1.4rem; }
+.xuante-tags { display:flex; flex-wrap:wrap; gap:.35rem; margin-bottom:1.5rem; }
+.x-tag { font-family:'Space Mono',monospace; font-size:.44rem; letter-spacing:2px; text-transform:uppercase; border:1px solid rgba(255,45,85,.25); color:var(--ac2); padding:.22rem .5rem; }
+
+/*
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  INSTRUCCIÓN — XUANTE INSTAGRAM:
+  Reemplaza el href con el link al perfil de Instagram
+  del colectivo Xuante.
+  Ej: https://www.instagram.com/xuante_colectivo
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
+.btn-ig {
+  display:inline-flex; align-items:center; gap:.7rem;
+  padding:.75rem 1.4rem; border:1px solid var(--ac2); color:var(--ac2);
+  font-family:'Space Mono',monospace; font-size:.5rem; letter-spacing:3px; text-transform:uppercase; font-weight:700;
+  position:relative; overflow:hidden; background:transparent; text-decoration:none;
+  clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition:color .3s, box-shadow .3s; align-self:flex-start;
+}
+.btn-ig::before { content:''; position:absolute; inset:0; background:var(--ac2); transform:translateX(-105%); transition:transform .38s var(--ease); z-index:0; }
+.btn-ig:hover { color:#fff; box-shadow:0 0 22px var(--ac2g); }
+.btn-ig:hover::before { transform:translateX(0); }
+.btn-ig span, .btn-ig svg { position:relative; z-index:1; }
+
+/* Feed Instagram 3×2 */
+.insta-feed { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr); gap:2px; }
+/*
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  INSTRUCCIÓN — XUANTE IMÁGENES (6 celdas):
+  Reemplaza cada src="assets/xuante-N.jpg" con la ruta
+  real de tus imágenes del colectivo Xuante.
+  Alternativamente, puedes reemplazar toda la sección
+  .insta-feed con un widget de embed real de Instagram
+  (Behold.so, Lightwidget, etc.).
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
+.ig-cell { position:relative; overflow:hidden; background:#0a0805; border:1px solid rgba(255,45,85,.08); aspect-ratio:1/1; }
+.ig-cell img { width:100%; height:100%; object-fit:cover; object-position:center; display:block; filter:brightness(.55) saturate(.55); transition:filter .5s var(--ease), transform .6s var(--ease); }
+.ig-cell:hover img { filter:brightness(.92) saturate(1); transform:scale(1.05); }
+.ig-cell-ov { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:0; background:rgba(255,45,85,.14); transition:opacity .35s; }
+.ig-cell:hover .ig-cell-ov { opacity:1; }
+.ig-cell-ov svg { width:20px; height:20px; color:#fff; }
+.ig-num { position:absolute; bottom:.35rem; right:.4rem; font-family:'Space Mono',monospace; font-size:.38rem; color:rgba(255,255,255,.18); pointer-events:none; }
+
+/* ══════════════════════════════════════════════════════════
+   PROYECTO C — LOGYTECH MOBILE
+══════════════════════════════════════════════════════════ */
+.logytech-layout { display:grid; grid-template-columns:1fr 1fr; gap:3rem; }
+
+.logy-sub-title {
+  font-family:'Bebas Neue',sans-serif; font-size:1.75rem; letter-spacing:.05em;
+  margin-bottom:.35rem; display:flex; align-items:center; gap:.7rem;
+}
+.logy-sub-title::before { content:''; display:inline-block; width:10px; height:10px; background:var(--ac); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); flex-shrink:0; }
+.logy-sub-desc { font-size:.76rem; font-weight:300; color:var(--dim); line-height:1.72; margin-bottom:1.1rem; }
+
+/* Galería 6 imágenes — 3 columnas × 2 filas */
+/*
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  INSTRUCCIÓN — LOGYTECH DISEÑO GRÁFICO (6 imágenes):
+  Reemplaza cada src="assets/lg-dg-N.jpg" con la ruta
+  de tus imágenes de Diseño Gráfico para LogytechMobile.
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
+.gal-6 { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr); gap:2px; }
+
+/* Galería 5 imágenes — 3 arriba + 2 centradas abajo */
+/*
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  INSTRUCCIÓN — LOGYTECH EVENTOS (5 imágenes):
+  Reemplaza cada src="assets/lg-ev-N.jpg" con la ruta
+  de tus imágenes de Diseño y Producción para Eventos.
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
+.gal-5-top { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-bottom:2px; }
+.gal-5-bot { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; }
+
+/* Celda de galería genérica */
+.gal-cell {
+  position:relative; overflow:hidden; background:#0e0b08; border:1px solid var(--border); aspect-ratio:4/3;
+  transition:border-color .35s;
+}
+.gal-cell:hover { border-color:var(--ac); }
+.gal-cell img { width:100%; height:100%; object-fit:cover; object-position:center; display:block; filter:brightness(.62) saturate(.65); transition:filter .5s var(--ease), transform .6s var(--ease); }
+.gal-cell:hover img { filter:brightness(.96) saturate(1); transform:scale(1.05); }
+.gal-ph { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.45rem; color:rgba(242,237,227,.08); }
+.gal-ph svg { width:24px; height:24px; }
+.gal-ph span { font-family:'Space Mono',monospace; font-size:.38rem; letter-spacing:2px; text-transform:uppercase; }
+.gal-num { position:absolute; bottom:.35rem; right:.4rem; font-family:'Space Mono',monospace; font-size:.38rem; color:rgba(242,237,227,.18); }
+
+/* ══════════════════════════════════════════════════════════
+   PROYECTO D — CYBERADVENTURE
+══════════════════════════════════════════════════════════ */
+.cyber-hero {
+  position:relative; overflow:hidden; min-height:390px;
+  background:#00051A; border:1px solid rgba(0,85,255,.18);
+  display:flex; align-items:center; justify-content:center;
+}
+/*
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  INSTRUCCIÓN — CYBERADVENTURE imagen de portada:
+  Reemplaza "assets/cyber-portada.jpg" con tu imagen.
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
+.cyber-bg { position:absolute; inset:0; }
+.cyber-bg img { width:100%; height:100%; object-fit:cover; object-position:center; filter:brightness(.28) saturate(.4) hue-rotate(200deg); }
+.cyber-overlay { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 50%, rgba(0,85,255,.14) 0%, rgba(0,5,26,.82) 70%); }
+.cyber-grid-lines {
+  position:absolute; inset:0; pointer-events:none;
+  background-image:linear-gradient(rgba(0,85,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(0,85,255,.055) 1px, transparent 1px);
+  background-size:44px 44px;
+}
+.cyber-scan { position:absolute; left:0; right:0; height:2px; background:linear-gradient(90deg, transparent, rgba(0,85,255,.85), transparent); animation:cscan 3s linear infinite; pointer-events:none; z-index:3; }
+@keyframes cscan { 0%{top:-2px;opacity:0} 5%{opacity:1} 95%{opacity:1} 100%{top:100%;opacity:0} }
+.cyber-content { position:relative; z-index:4; text-align:center; display:flex; flex-direction:column; align-items:center; gap:1.8rem; padding:2.5rem; }
+.cyber-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(3.5rem,6vw,7rem); letter-spacing:.1em; color:#fff; text-shadow:0 0 40px rgba(0,85,255,.9), 0 0 80px rgba(0,85,255,.4); }
+.cyber-title span { color:#0055FF; }
+.cyber-sub { font-family:'Space Mono',monospace; font-size:.56rem; letter-spacing:5px; text-transform:uppercase; color:rgba(0,85,255,.7); }
+/*
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  INSTRUCCIÓN — CYBERADVENTURE ENLACE:
+  Reemplaza "https://TU_LINK_CYBERADVENTURE_AQUI" con
+  la URL real del sitio web de CyberAdventure.
+  Ej: https://www.cyberadventure.com
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
+.btn-cyber {
+  display:inline-flex; align-items:center; gap:1rem; padding:1.1rem 3rem;
+  background:rgba(0,85,255,.12); border:1px solid rgba(0,85,255,.6); color:#fff;
+  font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:4px; text-transform:uppercase; font-weight:700; text-decoration:none;
+  position:relative; overflow:hidden;
+  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  transition:box-shadow .35s, transform .35s var(--spring);
+}
+.btn-cyber::before { content:''; position:absolute; inset:0; background:rgba(0,85,255,.45); transform:translateX(-105%); transition:transform .4s var(--ease); }
+.btn-cyber:hover { box-shadow:0 0 40px rgba(0,85,255,.7), 0 0 80px rgba(0,85,255,.3); transform:scale(1.04); }
+.btn-cyber:hover::before { transform:translateX(0); }
+.btn-cyber span, .btn-cyber svg { position:relative; z-index:1; }
+
+/* ══════════════════════════════════════════════════════════
+   ████  PANEL 3 — SOBRE MÍ  ████
+══════════════════════════════════════════════════════════ */
+#p3 { padding:0 5vw; }
+
+.about-grid { display:grid; grid-template-columns:.88fr 1.12fr; gap:5vw; width:100%; align-items:center; }
+
+/* ── Foto sobre mí — mismo tratamiento sin deformación ── */
+.about-photo-wrap {
+  position:relative; width:100%; max-width:340px; aspect-ratio:3/4; margin:0 auto;
+}
+.about-photo-wrap img {
+  width:100%; height:100%;
+  object-fit:cover; object-position:center top; /* ← NUNCA se deforma */
+  display:block; filter:contrast(1.05) saturate(.86); border-radius:3px;
+  box-shadow:0 0 40px rgba(232,255,0,.08), 0 40px 80px rgba(0,0,0,.5);
+}
+.afc { position:absolute; width:22px; height:22px; border-color:var(--ac); border-style:solid; }
+.afc-tl { top:-5px; left:-5px; border-width:2px 0 0 2px; }
+.afc-br { bottom:-5px; right:-5px; border-width:0 2px 2px 0; }
+.photo-stat {
+  position:absolute; bottom:-1rem; right:-1rem;
+  background:var(--ac); color:#000;
+  font-family:'Bebas Neue',sans-serif; font-size:2.4rem; line-height:1; padding:.85rem 1.15rem;
+  box-shadow:0 8px 24px var(--acg);
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+.photo-stat small { display:block; font-family:'Space Mono',monospace; font-size:.42rem; letter-spacing:3px; margin-top:.2rem; }
+
+.about-h { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.4rem,4.5vw,5rem); line-height:1; letter-spacing:-.01em; margin-bottom:clamp(.8rem,2vh,1.4rem); }
+.about-h em { font-family:'DM Serif Display',serif; font-style:italic; color:var(--ac); text-shadow:0 0 18px var(--acg); }
+#tw-wrap { border-left:2px solid var(--ac); padding-left:1.1rem; margin-bottom:clamp(.8rem,2vh,1.5rem); box-shadow:-2px 0 10px -4px var(--acg); }
+#tw { font-size:.86rem; font-weight:300; line-height:1.78; color:var(--dim); min-height:3.4rem; }
+#tw::after { content:'▌'; color:var(--ac); animation:blink .65s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.about-body { font-size:.81rem; font-weight:300; color:var(--dim); line-height:1.82; margin-bottom:clamp(.8rem,2vh,1.8rem); }
+
+.skill-bars { margin-bottom:clamp(.9rem,2.5vh,2rem); display:flex; flex-direction:column; gap:.75rem; }
+.skill-row { display:flex; flex-direction:column; gap:.28rem; }
+.skill-lbl { font-family:'Space Mono',monospace; font-size:.48rem; letter-spacing:2px; text-transform:uppercase; color:var(--sand); display:flex; justify-content:space-between; }
+.skill-track { height:2px; background:rgba(242,237,227,.07); overflow:hidden; }
+.skill-fill { height:100%; background:var(--ac); transform:scaleX(0); transform-origin:left; transition:transform 1.2s var(--ease); }
+.rv.vis .skill-fill { transform:scaleX(1); }
+
+.stats { display:flex; gap:3vw; border-top:1px solid var(--border); padding-top:clamp(.8rem,2vh,1.5rem); }
+.stat-v { font-family:'Bebas Neue',sans-serif; font-size:2.5rem; color:var(--ac); line-height:1; text-shadow:0 0 12px var(--acg); }
+.stat-l { font-family:'Space Mono',monospace; font-size:.44rem; letter-spacing:3px; text-transform:uppercase; color:var(--sand); margin-top:.3rem; }
+
+/* ══════════════════════════════════════════════════════════
+   ████  PANEL 4 — CONTACTO  ████
+══════════════════════════════════════════════════════════ */
+#p4 { flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 5vw; }
+.contact-bg { position:absolute; font-family:'Bebas Neue',sans-serif; font-size:22vw; color:transparent; -webkit-text-stroke:1px rgba(242,237,227,.022); user-select:none; pointer-events:none; letter-spacing:-.03em; z-index:0; animation:pulseBg 8s ease-in-out infinite alternate; }
+@keyframes pulseBg { from{opacity:.5;transform:scale(.96) rotate(-.5deg)} to{opacity:1;transform:scale(1.04) rotate(.5deg)} }
+
+.contact-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(3.5rem,7.5vw,9rem); line-height:.9; letter-spacing:-.02em; position:relative; z-index:2; margin-top:.8rem; }
+.contact-title em { font-family:'DM Serif Display',serif; font-style:italic; color:var(--ac); text-shadow:0 0 24px var(--acg); }
+.contact-sub { font-size:.9rem; font-weight:300; color:var(--dim); max-width:440px; margin:clamp(.8rem,2.5vh,1.4rem) auto clamp(1.4rem,3.5vh,2.2rem); position:relative; z-index:2; }
+
+/* ── BOTÓN EMAIL ── */
+/*
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  INSTRUCCIÓN — EMAIL:
+  Reemplaza "mailto:julianlozano352@gmail.com" con
+  tu dirección de correo electrónico actual.
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
+.btn-email {
+  display:inline-flex; align-items:center; gap:.8rem; padding:1.1rem 3rem;
+  background:var(--ac); color:#000; font-family:'Space Mono',monospace;
+  font-size:.62rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; text-decoration:none;
+  position:relative; z-index:2; overflow:hidden;
+  clip-path:polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+  transition:transform .35s var(--spring), box-shadow .35s;
+}
+.btn-email:hover { transform:scale(1.05) translateY(-3px); box-shadow:0 20px 50px var(--acg); }
+.btn-email::after { content:''; position:absolute; top:-40%; left:-50%; width:35%; height:180%; background:rgba(255,255,255,.22); transform:skewX(-20deg); transition:left .5s var(--ease); }
+.btn-email:hover::after { left:130%; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   REDES SOCIALES — Íconos mejorados con hover cromático
+   Reemplaza cada href="#" con tus links reales:
+   WhatsApp  → https://wa.me/TU_NUMERO
+   LinkedIn  → https://linkedin.com/in/TU_PERFIL
+   Instagram → https://instagram.com/TU_USUARIO
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
+.socials { display:flex; gap:1rem; margin-top:clamp(1.5rem,3.5vh,2.5rem); justify-content:center; position:relative; z-index:2; }
+.soc-item { display:flex; flex-direction:column; align-items:center; gap:.45rem; text-decoration:none; }
+.soc-btn {
+  width:56px; height:56px; display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--bh); position:relative; overflow:hidden;
+  clip-path:polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+  transition:border-color .35s, transform .4s var(--spring), box-shadow .35s;
+}
+.soc-btn svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.5; position:relative; z-index:1; transition:color .35s; }
+.soc-btn::before { content:''; position:absolute; inset:0; transform:translateY(105%); transition:transform .38s var(--ease); z-index:0; }
+.soc-btn:hover { transform:translateY(-5px) scale(1.08); }
+.soc-btn:hover::before { transform:translateY(0); }
+/* WhatsApp */
+.soc-wa .soc-btn { color:rgba(37,211,102,.7); }
+.soc-wa .soc-btn::before { background:rgba(37,211,102,.12); }
+.soc-wa:hover .soc-btn { border-color:#25D366; color:#25D366; box-shadow:0 0 18px rgba(37,211,102,.3); }
+/* LinkedIn */
+.soc-li .soc-btn { color:rgba(10,102,194,.7); }
+.soc-li .soc-btn::before { background:rgba(10,102,194,.12); }
+.soc-li:hover .soc-btn { border-color:#0A66C2; color:#0A66C2; box-shadow:0 0 18px rgba(10,102,194,.3); }
+/* Instagram */
+.soc-ig .soc-btn { color:rgba(225,48,108,.7); }
+.soc-ig .soc-btn::before { background:rgba(225,48,108,.12); }
+.soc-ig:hover .soc-btn { border-color:#E1306C; color:#E1306C; box-shadow:0 0 18px rgba(225,48,108,.3); }
+/* Label debajo */
+.soc-lbl { font-family:'Space Mono',monospace; font-size:.4rem; letter-spacing:3px; text-transform:uppercase; color:var(--sand); opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s; }
+.soc-item:hover .soc-lbl { opacity:1; transform:translateY(0); }
+
+.footer-copy { position:absolute; bottom:1.5rem; font-family:'Space Mono',monospace; font-size:.44rem; letter-spacing:3px; text-transform:uppercase; color:rgba(242,237,227,.14); }
+
+/* ══════════════════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════════════════ */
+@media(max-width:900px) {
+  .hero-grid { grid-template-columns:1fr; }
+  .hero-right { height:auto; margin-top:1.5rem; }
+  .photo-frame { width:min(280px,55vw); }
+  .pillars { grid-template-columns:repeat(2,1fr); }
+  .about-grid { grid-template-columns:1fr; }
+  .about-photo-wrap { max-width:270px; }
+  .logytech-layout { grid-template-columns:1fr; gap:2.5rem; }
+  .punkink-grid, .xuante-grid { grid-template-columns:1fr; }
+  .punkink-pdf-wrapper, .punkink-grid { height:auto; }
+  .pdf-box { height:320px; }
+}
+@media(max-width:768px) {
+  html,body { overflow:hidden; }
+  .panel { flex-direction:column; justify-content:flex-start; height:100vh; overflow-y:auto; overflow-x:hidden; padding:5.5rem 1.5rem 5rem; align-items:flex-start; }
+  #p4 { align-items:center; justify-content:center; padding-top:3rem; }
+  .hero-grid { display:flex; flex-direction:column; gap:2rem; height:auto; }
+  .hero-right { width:100%; justify-content:center; }
+  .photo-frame { width:min(240px,55vw); }
+  .about-grid { display:flex; flex-direction:column; gap:2rem; width:100%; }
+  .about-photo-wrap { max-width:240px; }
+  .pillars { grid-template-columns:1fr; }
+  .gal-6 { grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(3,1fr); }
+  .gal-5-top { grid-template-columns:repeat(2,1fr); }
+  .cyber-hero { min-height:300px; }
+  .insta-feed { grid-template-columns:repeat(3,1fr); }
+  .stats { flex-wrap:wrap; gap:1.2rem; }
+  .nav-arr { top:auto; bottom:5.5rem; transform:none; }
+  .nav-arr:hover { transform:scale(1.08); }
+  #arr-p { left:20%; }
+  #arr-n { right:20%; }
+  .skill-bars { display:none; }
+  #cur-dot, #cur-ring { display:none; }
+  * { cursor:auto !important; }
+  .footer-copy { position:relative; bottom:auto; margin-top:3rem; }
+  .p2-inner { padding:5.5rem 1.5rem 5rem; }
+  .proj-hd { flex-direction:column; gap:1.2rem; }
+  .punkink-grid { height:auto; }
+  .pdf-box { height:300px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Overlays fijos ── -->
+<div id="veil"></div>
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<div id="grain"></div>
+<div id="scanlines"></div>
+<div id="prog"></div>
+<div id="plabel">01 — Inicio</div>
+<div id="logo">Angel <span>Lozano</span></div>
+
+<!-- ── Flechas ── -->
+<button class="nav-arr" id="arr-p" onclick="go(-1)" aria-label="Anterior">
+  <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <line x1="14" y1="5.5" x2="2" y2="5.5"/><polyline points="6,1 2,5.5 6,10"/>
+  </svg>
+</button>
+<button class="nav-arr" id="arr-n" onclick="go(1)" aria-label="Siguiente">
+  <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <line x1="1" y1="5.5" x2="13" y2="5.5"/><polyline points="9,1 13,5.5 9,10"/>
+  </svg>
+</button>
+
+<!-- ── Dots ── -->
+<div id="nav-dots">
+  <div class="dot on" onclick="goTo(0)" title="Inicio"></div>
+  <div class="dot"    onclick="goTo(1)" title="Pilares"></div>
+  <div class="dot"    onclick="goTo(2)" title="Proyectos"></div>
+  <div class="dot"    onclick="goTo(3)" title="Sobre Mí"></div>
+  <div class="dot"    onclick="goTo(4)" title="Contacto"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     VIEWPORT + STRIP
+══════════════════════════════════════════════════════════ -->
+<div id="vp"><div id="strip">
+
+<!-- ════════════════════════════════════════════════════════
+     PANEL 0 — HERO
+════════════════════════════════════════════════════════ -->
+<section class="panel" id="p0">
+  <div class="hero-bg-txt" aria-hidden="true">MULTIMEDIA</div>
+  <div class="hero-deco" aria-hidden="true"></div>
+
+  <div class="hero-grid">
+
+    <!-- Col izquierda — Texto -->
+    <div class="hero-left">
+      <span class="tag" style="opacity:0;animation:rvk .7s .2s var(--ease) forwards">
+        Tecnólogo en Producción Multimedia
+      </span>
+
+      <h1 class="hero-title">
+        Mundos<br>digitales<br>
+        <span class="ac">que trascienden.</span>
+      </h1>
+
+      <p class="hero-desc">
+        Fusión de diseño gráfico, narrativa audiovisual y desarrollo interactivo para crear experiencias multimedia que comunican con impacto.
+      </p>
+
+      <div class="hero-chips">
+        <span class="chip">Diseño Gráfico</span>
+        <span class="chip">Multimedia</span>
+        <span class="chip">Motion Graphics</span>
+        <span class="chip">UX / UI</span>
+        <span class="chip">Transmedia</span>
+        <span class="chip">Branding</span>
+      </div>
+
+      <div class="hero-cta">
+        <button class="btn-pk" onclick="goTo(2)">
+          <span>Explorar Proyectos</span>
+          <svg width="20" height="10" viewBox="0 0 20 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M0 5h16M12 1l4 4-4 4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Col derecha — FOTO GRANDE, SIN DEFORMACIÓN -->
+    <div class="hero-right">
+      <div class="photo-frame">
+        <!--
+          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+          INSTRUCCIÓN — FOTO HERO:
+          Reemplaza "Skinny.png" con el nombre de tu foto.
+          Debe estar en la misma carpeta que este archivo HTML.
+          La imagen usa object-fit:cover → nunca se deforma.
+          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        -->
+        <img src="PORTAFOLIO ANGEL LOZANO/SKINNY CUADRADO.png" alt="Angel Lozano — Foto de perfil"
+             onerror="this.style.display='none';this.parentNode.style.background='linear-gradient(160deg,#1a1714,#2d261e)'">
+        <div class="fc fc-tl"></div>
+        <div class="fc fc-br"></div>
+        <div class="fc fc-tr"></div>
+        <div class="fc fc-bl"></div>
+        <div class="photo-badge">PRODUCCIÓN INTEGRAL</div>
+        <div class="photo-side">Angel Lozano — Soacha, Col.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     PANEL 1 — PILARES
+════════════════════════════════════════════════════════ -->
+<section class="panel" id="p1">
+  <div style="width:100%;padding:0 4vw;display:flex;flex-direction:column;">
+    <div class="sec-head rv">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Pilares de<br><em>Producción</em></h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="pillars">
+
+      <div class="pillar rv" data-d="1">
+        <div class="pillar-n">/ 01</div>
+        <div class="pillar-ico">
+          <svg viewBox="0 0 40 40" fill="none">
+            <circle cx="10" cy="30" r="3" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="30" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M12 28 C15 15 20 10 28 12" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <path d="M8 30L3 30 M10 33L10 37 M32 10L37 10 M30 7L30 3" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="5" y="5" width="30" height="30" rx="1" stroke="currentColor" stroke-width=".8" opacity=".3"/>
+          </svg>
+        </div>
+        <h3>Diseño Gráfico</h3>
+        <p>Creación de identidades visuales, composición y dirección de arte. Comunicación estratégica a través de la estética y la tipografía.</p>
+      </div>
+
+      <div class="pillar rv" data-d="2">
+        <div class="pillar-n">/ 02</div>
+        <div class="pillar-ico">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="8" width="32" height="24" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M4 14L36 14" stroke="currentColor" stroke-width="1" opacity=".4"/>
+            <circle cx="10" cy="11" r="1.5" fill="currentColor"/>
+            <path d="M16 26L26 20 16 14Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M8 36L32 36" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <h3>Desarrollo Multimedia</h3>
+        <p>Integración de imagen, video, audio y código para construir productos interactivos y plataformas digitales que cautivan.</p>
+      </div>
+
+      <div class="pillar rv" data-d="3">
+        <div class="pillar-n">/ 03</div>
+        <div class="pillar-ico">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="14" width="32" height="22" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="4" y="8" width="32" height="8" rx="1" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="10" y1="8" x2="8" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="17" y1="8" x2="15" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="24" y1="8" x2="22" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="31" y1="8" x2="29" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20" cy="25" r="6" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M18 22.5l5 2.5-5 2.5z" fill="currentColor" opacity=".7"/>
+          </svg>
+        </div>
+        <h3>Motion & Postpro</h3>
+        <p>Edición audiovisual, animación gráfica y efectos visuales que dotan de dinamismo y narrativa en movimiento a cada pieza.</p>
+      </div>
+
+      <div class="pillar rv" data-d="4">
+        <div class="pillar-n">/ 04</div>
+        <div class="pillar-ico">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="3" y="5" width="34" height="24" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="3" y1="22" x2="37" y2="22" stroke="currentColor" stroke-width="1" stroke-opacity=".4"/>
+            <rect x="8" y="10" width="3" height="8" rx="1" fill="currentColor" opacity=".6"/>
+            <circle cx="29" cy="14" r="4" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M27.5 14l1.5 1.5 2.5-2.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            <path d="M15 29l2 5h6l2-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="34" x2="28" y2="34" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Diseño UI/UX & Interactivo</h3>
+        <p>Arquitectura de información y diseño de interfaces centradas en el usuario, garantizando experiencias intuitivas y atractivas.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     PANEL 2 — PROYECTOS / MUNDOS CREATIVOS
+     El panel tiene overflow-y:auto para poder mostrar
+     el contenido completo de cada proyecto.
+════════════════════════════════════════════════════════ -->
+<section class="panel" id="p2">
+  <div class="p2-inner">
+
+    <div class="sec-head rv">
+      <span class="sec-num" style="font-size:3.8rem">03</span>
+      <h2 class="sec-title">Mundos<br><em>Creativos</em></h2>
+      <div class="sec-line"></div>
+    </div>
+
+    <!-- Tabs de proyectos -->
+    <div class="proj-tabs rv" data-d="1">
+      <button class="proj-tab on" data-n="A" onclick="switchProj(0)">PunkInk</button>
+      <button class="proj-tab"    data-n="B" onclick="switchProj(1)">Xuante</button>
+      <button class="proj-tab"    data-n="C" onclick="switchProj(2)">LogytechMobile</button>
+      <button class="proj-tab"    data-n="D" onclick="switchProj(3)">CyberAdventure</button>
+    </div>
+
+    <div class="proj-stage rv" data-d="2">
+
+      <!-- ══════════════════════════════════════════════
+           PROYECTO A — PUNKINK
+      ══════════════════════════════════════════════ -->
+      <div class="proj-p on" id="pp-punkink">
+
+        <div class="proj-hd">
+          <div class="proj-title-blk">
+            <div class="proj-cat">Producción Multimedia · Branding</div>
+            <div class="proj-name">Punk<span class="stroke">- Ink</span></div>
+          </div>
+          <!-- Descripción EXACTA solicitada -->
+          <p class="proj-desc">
+            Participé en el desarrollo de la identidad de marca del proyecto, realizando la creación y diseño del logotipo, construcción de la identidad visual y elaboración de piezas gráficas que permitieron fortalecer la imagen y el reconocimiento de la marca mediante elementos visuales coherentes y creativos.
+          </p>
+        </div>
+
+        <div class="punkink-grid">
+
+          <!-- ── Visor de PDF interactivo ── -->
+          <div class="pdf-box">
+            <div class="pdf-box-lbl">PDF · Identidad Visual</div>
+            <!--
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+              INSTRUCCIÓN — PUNKINK PDF:
+              1. Sube tu PDF a Google Drive o Canva.
+              2. Obtén el enlace de vista previa.
+              3. Reemplaza "URL_DE_TU_PDF_AQUI" en el src del iframe
+                 y en el href del botón de abrir.
+              Ejemplo Google Drive:
+              https://drive.google.com/file/d/TU_ID_AQUI/preview
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            -->
+            <iframe
+              src="https://drive.google.com/file/d/15ogEzlq1jHkwqmDsijbzOAoWEGttwc3V/preview" target="_blank" rel="noopener noreferrer" class="pdf-open-btn">
+      Abrir PDF ↗
+    </a>
+              title="PunkInk — Manual de Identidad Visual"
+              loading="lazy"
+              allow="fullscreen">
+            </iframe>
+            <!-- href también debe actualizarse con tu link -->
+            <a href="https://drive.google.com/file/d/15ogEzlq1jHkwqmDsijbzOAoWEGttwc3V/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="pdf-open-btn">
+              Abrir PDF ↗
+            </a>
+          </div>
+
+          <!-- ── Panel de información ── -->
+          <div class="punkink-info">
+            <div>
+              <div class="pk-info-title">Manual de Identidad Visual</div>
+              <p class="pk-info-body">
+                Proyecto integral de branding: desde la conceptualización del logotipo hasta la definición de la paleta cromática, tipografías y aplicaciones de la marca en diferentes soportes.
+              </p>
+              <div class="pk-tags">
+                <span class="pk-tag">Logotipo</span>
+                <span class="pk-tag">Identidad Visual</span>
+                <span class="pk-tag">Piezas Gráficas</span>
+                <span class="pk-tag">Branding</span>
+                <span class="pk-tag">Manual de Marca</span>
+              </div>
+            </div>
+            <div class="pk-tools">
+              <span>Herramientas</span>
+              Adobe Illustrator · Photoshop · InDesign
+            </div>
+          </div>
+
+        </div><!-- /punkink-grid -->
+      </div><!-- /pp-punkink -->
+
+      <!-- ══════════════════════════════════════════════
+           PROYECTO B — XUANTE
+      ══════════════════════════════════════════════ -->
+      <div class="proj-p" id="pp-xuante">
+
+        <div class="proj-hd">
+          <div class="proj-title-blk">
+            <div class="proj-cat">Diseño Visual · Contenido Cultural</div>
+            <div class="proj-name">Xu<span class="stroke">Ante</span></div>
+          </div>
+          <!-- Descripción EXACTA solicitada -->
+          <p class="proj-desc">
+            Participé en el diseño y desarrollo de contenido visual para el colectivo Xuante, elaborando piezas gráficas y material digital para la difusión de actividades, eventos y procesos culturales, fortaleciendo la identidad visual y la comunicación del proyecto mediante recursos creativos y multimedia.
+          </p>
+        </div>
+
+        <div class="xuante-grid">
+
+          <!-- Col izquierda — Info y enlace -->
+          <div class="xuante-info">
+            <div class="ig-label">
+              <!-- Ícono Instagram SVG nativo -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <rect x="2" y="2" width="20" height="20" rx="5"/>
+                <circle cx="12" cy="12" r="5"/>
+                <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>Feed · Xuante</span>
+            </div>
+            <p class="xuante-body">
+              Piezas diseñadas para la comunicación digital del colectivo cultural Xuante — actividades, eventos y procesos culturales difundidos con identidad visual coherente y creativa.
+            </p>
+            <div class="xuante-tags">
+              <span class="x-tag">Piezas Gráficas</span>
+              <span class="x-tag">Material Digital</span>
+              <span class="x-tag">Eventos Culturales</span>
+              <span class="x-tag">Multimedia</span>
+            </div>
+            <!--
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+              INSTRUCCIÓN — XUANTE INSTAGRAM LINK:
+              Reemplaza el href con la URL del perfil de Xuante.
+              Ej: https://www.instagram.com/xuante_colectivo
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            -->
+            <a href="https://www.instagram.com/xua.nte/" target="_blank" rel="noopener noreferrer" class="btn-ig">
+              <span>Ver en Instagram</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+            </a>
+          </div>
+
+          <!-- Col derecha — Feed 3×2 tipo Instagram -->
+          <div class="insta-feed">
+            <!--
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+              INSTRUCCIÓN — XUANTE IMÁGENES (6 celdas):
+              Reemplaza cada src="assets/xuante-N.jpg" con la ruta
+              de tus imágenes del colectivo Xuante.
+              Alternativamente, reemplaza todo el bloque .insta-feed
+              con un widget embed de Instagram (Behold.so, etc.).
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            -->
+            <!-- Celda 01 -->
+            <div class="ig-cell">
+              <img src="PORTAFOLIO ANGEL LOZANO/Logo xuante.png" alt="Xuante — Pieza 1" loading="lazy" onerror="this.style.display='none'">
+              <span class="ig-num">01</span>
+              <div class="ig-cell-ov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            </div>
+            <!-- Celda 02 -->
+            <div class="ig-cell">
+              <img src="PORTAFOLIO ANGEL LOZANO/Garulla-Popping.jpg" alt="Xuante — Pieza 2" loading="lazy" onerror="this.style.display='none'">
+              <span class="ig-num">02</span>
+              <div class="ig-cell-ov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            </div>
+            <!-- Celda 03 -->
+            <div class="ig-cell">
+              <img src="PORTAFOLIO ANGEL LOZANO/Garulla-Point.jpg" alt="Xuante — Pieza 3" loading="lazy" onerror="this.style.display='none'">
+              <span class="ig-num">03</span>
+              <div class="ig-cell-ov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            </div>
+            <!-- Celda 04 -->
+            <div class="ig-cell">
+              <img src="PORTAFOLIO ANGEL LOZANO/Garulla-Tupac.jpg" alt="Xuante — Pieza 4" loading="lazy" onerror="this.style.display='none'">
+              <span class="ig-num">04</span>
+              <div class="ig-cell-ov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            </div>
+            <!-- Celda 05 -->
+            <div class="ig-cell">
+              <img src="PORTAFOLIO ANGEL LOZANO/Garulla-Vogue.jpg" alt="Xuante — Pieza 5" loading="lazy" onerror="this.style.display='none'">
+              <span class="ig-num">05</span>
+              <div class="ig-cell-ov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            </div>
+            <!-- Celda 06 -->
+            <div class="ig-cell">
+              <img src="assets/xuante-6.jpg" alt="Xuante — Pieza 6" loading="lazy" onerror="this.style.display='none'">
+              <span class="ig-num">06</span>
+              <div class="ig-cell-ov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            </div>
+          </div><!-- /insta-feed -->
+
+        </div><!-- /xuante-grid -->
+      </div><!-- /pp-xuante -->
+
+      <!-- ══════════════════════════════════════════════
+           PROYECTO C — LOGYTECH MOBILE
+      ══════════════════════════════════════════════ -->
+      <div class="proj-p" id="pp-logytech">
+
+        <div class="proj-hd">
+          <div class="proj-title-blk">
+            <div class="proj-cat">Diseño Corporativo · Talento Humano</div>
+            <div class="proj-name">Logytech<span class="stroke">Mobile</span></div>
+          </div>
+          <!-- Descripción EXACTA solicitada -->
+          <p class="proj-desc">
+            Me desempeñé en esta empresa durante 6 meses, apoyando estratégicamente en la creación de comunicaciones internas y diseño enfocado en el bienestar y el área de Talento Humano.
+          </p>
+        </div>
+
+        <div class="logytech-layout">
+
+          <!-- ── SUBSECCIÓN 1: Diseño Gráfico (6 imágenes) ── -->
+          <div>
+            <div class="logy-sub-title">Diseño Gráfico</div>
+            <p class="logy-sub-desc">
+              Piezas visuales y comunicaciones internas desarrolladas para fortalecer la imagen corporativa y apoyar las estrategias de bienestar y cultura organizacional.
+            </p>
+            <!--
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+              INSTRUCCIÓN — DISEÑO GRÁFICO (6 imágenes):
+              Reemplaza cada src="assets/lg-dg-N.jpg" con la ruta
+              de tus 6 imágenes de Diseño Gráfico para Logytech.
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            -->
+            <div class="gal-6">
+              <!-- Imagen DG 1 -->
+              <div class="gal-cell">
+                <img src="assets/lg-dg-1.jpg" alt="Logytech — Diseño Gráfico 1" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 01</span></div>
+                <span class="gal-num">DG·01</span>
+              </div>
+              <!-- Imagen DG 2 -->
+              <div class="gal-cell">
+                <img src="assets/lg-dg-2.jpg" alt="Logytech — Diseño Gráfico 2" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 02</span></div>
+                <span class="gal-num">DG·02</span>
+              </div>
+              <!-- Imagen DG 3 -->
+              <div class="gal-cell">
+                <img src="assets/lg-dg-3.jpg" alt="Logytech — Diseño Gráfico 3" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 03</span></div>
+                <span class="gal-num">DG·03</span>
+              </div>
+              <!-- Imagen DG 4 -->
+              <div class="gal-cell">
+                <img src="assets/lg-dg-4.jpg" alt="Logytech — Diseño Gráfico 4" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 04</span></div>
+                <span class="gal-num">DG·04</span>
+              </div>
+              <!-- Imagen DG 5 -->
+              <div class="gal-cell">
+                <img src="assets/lg-dg-5.jpg" alt="Logytech — Diseño Gráfico 5" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 05</span></div>
+                <span class="gal-num">DG·05</span>
+              </div>
+              <!-- Imagen DG 6 -->
+              <div class="gal-cell">
+                <img src="assets/lg-dg-6.jpg" alt="Logytech — Diseño Gráfico 6" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 06</span></div>
+                <span class="gal-num">DG·06</span>
+              </div>
+            </div><!-- /gal-6 -->
+          </div>
+
+          <!-- ── SUBSECCIÓN 2: Diseño y Producción para Eventos (5 imágenes) ── -->
+          <div>
+            <div class="logy-sub-title" style="--ac:#FF2D55">Diseño y Producción para Eventos</div>
+            <p class="logy-sub-desc">
+              Material audiovisual y gráfico producido para los eventos corporativos, actividades de integración y campañas de bienestar organizacional de LogytechMobile.
+            </p>
+            <!--
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+              INSTRUCCIÓN — EVENTOS (5 imágenes):
+              Reemplaza cada src="assets/lg-ev-N.jpg" con la ruta
+              de tus 5 imágenes de Diseño y Producción para Eventos.
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            -->
+            <!-- Fila 1 — 3 imágenes -->
+            <div class="gal-5-top">
+              <!-- Evento 1 -->
+              <div class="gal-cell">
+                <img src="assets/lg-ev-1.jpg" alt="Logytech — Evento 1" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 01</span></div>
+                <span class="gal-num">EV·01</span>
+              </div>
+              <!-- Evento 2 -->
+              <div class="gal-cell">
+                <img src="assets/lg-ev-2.jpg" alt="Logytech — Evento 2" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 02</span></div>
+                <span class="gal-num">EV·02</span>
+              </div>
+              <!-- Evento 3 -->
+              <div class="gal-cell">
+                <img src="assets/lg-ev-3.jpg" alt="Logytech — Evento 3" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 03</span></div>
+                <span class="gal-num">EV·03</span>
+              </div>
+            </div>
+            <!-- Fila 2 — 2 imágenes centradas -->
+            <div class="gal-5-bot">
+              <!-- Evento 4 -->
+              <div class="gal-cell">
+                <img src="assets/lg-ev-4.jpg" alt="Logytech — Evento 4" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 04</span></div>
+                <span class="gal-num">EV·04</span>
+              </div>
+              <!-- Evento 5 -->
+              <div class="gal-cell">
+                <img src="assets/lg-ev-5.jpg" alt="Logytech — Evento 5" loading="lazy" onerror="this.style.display='none'">
+                <div class="gal-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l5-5 5 5 4-4 4 4"/></svg><span>Imagen 05</span></div>
+                <span class="gal-num">EV·05</span>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /logytech-layout -->
+      </div><!-- /pp-logytech -->
+
+      <!-- ══════════════════════════════════════════════
+           PROYECTO D — CYBERADVENTURE
+      ══════════════════════════════════════════════ -->
+      <div class="proj-p" id="pp-cyber">
+
+        <div class="proj-hd">
+          <div class="proj-title-blk">
+            <div class="proj-cat">Sitio Web Interactivo · Experiencia Digital</div>
+            <div class="proj-name">Cyber<span class="stroke">Adventure</span></div>
+          </div>
+          <p class="proj-desc">
+            Plataforma digital interactiva con una propuesta visual de alto impacto. Visita el sitio para explorar la experiencia completa de este mundo creativo en línea.
+          </p>
+        </div>
+
+        <!-- Tarjeta de acceso directo al sitio web -->
+        <div class="cyber-hero">
+          <!--
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            INSTRUCCIÓN — CYBERADVENTURE imagen de portada:
+            Reemplaza "assets/cyber-portada.jpg" con tu imagen.
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+          -->
+          <div class="cyber-bg">
+            <img src="assets/cyber-portada.jpg" alt="CyberAdventure" loading="lazy"
+                 onerror="this.style.display='none'">
+          </div>
+          <div class="cyber-overlay"></div>
+          <div class="cyber-grid-lines"></div>
+          <div class="cyber-scan"></div>
+
+          <div class="cyber-content">
+            <div class="cyber-sub">Sitio Web Interactivo</div>
+            <div class="cyber-title">Cyber<span>Adventure</span></div>
+            <!--
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+              INSTRUCCIÓN — CYBERADVENTURE ENLACE PRINCIPAL:
+              Reemplaza "https://TU_LINK_CYBERADVENTURE_AQUI" con
+              la URL real del sitio web de CyberAdventure.
+              Ej: https://www.cyberadventure.com
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            -->
+            <a href="https://TU_LINK_CYBERADVENTURE_AQUI"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn-cyber">
+              <span>Entrar al Sitio Web</span>
+              <svg width="18" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+            </a>
+          </div>
+        </div><!-- /cyber-hero -->
+
+      </div><!-- /pp-cyber -->
+
+    </div><!-- /proj-stage -->
+  </div><!-- /p2-inner -->
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     PANEL 3 — SOBRE MÍ
+════════════════════════════════════════════════════════ -->
+<section class="panel" id="p3">
+  <div class="about-grid">
+
+    <!-- Foto -->
+    <div class="rv">
+      <div class="about-photo-wrap">
+        <!--
+          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+          INSTRUCCIÓN — FOTO SOBRE MÍ:
+          Misma imagen que en el Hero. Reemplaza "Skinny.png".
+          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        -->
+        <img src="Skinny.png" alt="Angel Lozano"
+             onerror="this.style.display='none';this.parentNode.style.background='linear-gradient(160deg,#1a1714,#2d261e)'">
+        <div class="afc afc-tl"></div>
+        <div class="afc afc-br"></div>
+      </div>
+      <div class="photo-stat">1<small>Año Exp.</small></div>
+    </div>
+
+    <!-- Texto -->
+    <div class="about-text">
+      <span class="tag rv" style="animation:none">Mi Historia</span>
+      <h2 class="about-h rv" data-d="1">Creador de<br><em>soluciones</em><br>visuales.</h2>
+      <div id="tw-wrap" class="rv" data-d="2"><p id="tw"></p></div>
+      <p class="about-body rv" data-d="3">Como profesional en el mundo digital, diseño arquitecturas visuales que comunican con precisión, y luego aplico la tecnología para convertirlas en piezas interactivas, dinámicas y multiplataforma llenas de vida.</p>
+
+      <div class="skill-bars rv" data-d="3">
+        <div class="skill-row">
+          <span class="skill-lbl"><span>Diseño Gráfico & Dirección de Arte</span><span>95%</span></span>
+          <div class="skill-track"><div class="skill-fill" style="width:95%"></div></div>
+        </div>
+        <div class="skill-row">
+          <span class="skill-lbl"><span>Desarrollo & Producción Multimedia</span><span>90%</span></span>
+          <div class="skill-track"><div class="skill-fill" style="width:90%"></div></div>
+        </div>
+        <div class="skill-row">
+          <span class="skill-lbl"><span>Motion Graphics & Postproducción</span><span>85%</span></span>
+          <div class="skill-track"><div class="skill-fill" style="width:85%"></div></div>
+        </div>
+        <div class="skill-row">
+          <span class="skill-lbl"><span>UX/UI & Diseño Interactivo</span><span>80%</span></span>
+          <div class="skill-track"><div class="skill-fill" style="width:80%"></div></div>
+        </div>
+      </div>
+
+      <div class="stats rv" data-d="4">
+        <div><div class="stat-v">1</div><div class="stat-l">Año de Experiencia</div></div>
+        <div><div class="stat-v">10+</div><div class="stat-l">Proyectos Multimedia</div></div>
+        <div><div class="stat-v">4</div><div class="stat-l">Áreas de Dominio</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     PANEL 4 — CONTACTO / CONECTEMOS
+════════════════════════════════════════════════════════ -->
+<section class="panel" id="p4">
+  <span class="contact-bg" aria-hidden="true">TALK</span>
+
+  <span class="tag rv" style="animation:none;position:relative;z-index:2">Conectemos</span>
+  <h2 class="contact-title rv" data-d="1">Hablemos de<br>tu <em>proyecto.</em></h2>
+  <p class="contact-sub rv" data-d="2">Disponible para colaboraciones creativas, producciones multimedia de alto nivel y desarrollo de identidades visuales con impacto.</p>
+
+  <!--
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    INSTRUCCIÓN — EMAIL:
+    Reemplaza "julianlozano352@gmail.com" con tu correo.
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  -->
+  <a href="mailto:julianlozano352@gmail.com" class="btn-email rv" data-d="3">
+    <span>Escribir Mensaje</span>
+    <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="1" y="1" width="16" height="12" rx="1.5"/><path d="M1 3l8 5.5L17 3"/>
+    </svg>
+  </a>
+
+  <!-- ── REDES SOCIALES REDISEÑADAS ── -->
+  <div class="socials rv" data-d="4">
+
+    <!--
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      INSTRUCCIÓN — WHATSAPP:
+      Reemplaza el href con tu número en formato internacional.
+      Ej: https://wa.me/573001234567
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    -->
+    <a href="https://wa.me/TU_NUMERO_AQUI" target="_blank" rel="noopener noreferrer" class="soc-item soc-wa" title="WhatsApp" aria-label="WhatsApp">
+      <div class="soc-btn">
+        <!-- Ícono WhatsApp SVG nativo -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.5-1.2A9 9 0 1 0 12 3z"/>
+          <path d="M9.5 11a4 4 0 0 0 4 4c.7 0 1.3-.35 1.65-.9l.2-.45c.1-.28 0-.55-.2-.72l-1.1-.73a.55.55 0 0 0-.65.1l-.45.55a2.8 2.8 0 0 1-1.75-1.75l.55-.45a.55.55 0 0 0 .1-.65l-.73-1.1c-.18-.2-.44-.28-.72-.18l-.45.2c-.55.35-.9.95-.9 1.65z"/>
+        </svg>
+      </div>
+      <span class="soc-lbl">WhatsApp</span>
+    </a>
+
+    <!--
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      INSTRUCCIÓN — LINKEDIN:
+      Reemplaza el href con la URL de tu perfil de LinkedIn.
+      Ej: https://linkedin.com/in/angel-lozano
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    -->
+    <a href="https://linkedin.com/in/TU_PERFIL_AQUI" target="_blank" rel="noopener noreferrer" class="soc-item soc-li" title="LinkedIn" aria-label="LinkedIn">
+      <div class="soc-btn">
+        <!-- Ícono LinkedIn SVG nativo -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="3"/>
+          <line x1="7" y1="10" x2="7" y2="17"/>
+          <line x1="7" y1="7" x2="7.01" y2="7" stroke-width="2.5"/>
+          <path d="M11 10v7M11 13a3 3 0 0 1 6 0v4"/>
+        </svg>
+      </div>
+      <span class="soc-lbl">LinkedIn</span>
+    </a>
+
+    <!--
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      INSTRUCCIÓN — INSTAGRAM:
+      Reemplaza el href con la URL de tu perfil de Instagram.
+      Ej: https://instagram.com/tu_usuario
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    -->
+    <a href="https://instagram.com/TU_USUARIO_AQUI" target="_blank" rel="noopener noreferrer" class="soc-item soc-ig" title="Instagram" aria-label="Instagram">
+      <div class="soc-btn">
+        <!-- Ícono Instagram SVG nativo -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <rect x="2" y="2" width="20" height="20" rx="5"/>
+          <circle cx="12" cy="12" r="5"/>
+          <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <span class="soc-lbl">Instagram</span>
+    </a>
+
+  </div><!-- /socials -->
+
+  <div class="footer-copy">© 2026 Angel Lozano — Tecnólogo en Producción Multimedia</div>
+</section>
+
+</div></div><!-- /strip /vp -->
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════ -->
+<script>
+/* ── Cursor ── */
+const dot = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+let mx=0, my=0, rx=0, ry=0;
+window.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx+'px'; dot.style.top = my+'px';
+});
+(function lerp(){
+  rx += (mx-rx)*.12; ry += (my-ry)*.12;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(lerp);
+})();
+
+/* ── Panel engine ── */
+const TOTAL  = 5;
+const LABELS = ['01 — Inicio','02 — Pilares','03 — Proyectos','04 — Sobre Mí','05 — Contacto'];
+let cur=0, busy=false, twDone=false;
+const strip  = document.getElementById('strip');
+const prog   = document.getElementById('prog');
+const plabel = document.getElementById('plabel');
+const dots   = document.querySelectorAll('.dot');
+const arrP   = document.getElementById('arr-p');
+const arrN   = document.getElementById('arr-n');
+
+function veil(){
+  const v = document.getElementById('veil');
+  v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash');
+}
+
+function goTo(n){
+  if(n<0||n>=TOTAL||busy) return;
+  busy=true; veil();
+  cur=n;
+  strip.style.transform = `translateX(-${cur*100}vw)`;
+  prog.style.width = (cur/(TOTAL-1)*100)+'%';
+  plabel.textContent = LABELS[cur];
+  dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  arrP.classList.toggle('show', cur>0);
+  arrN.style.opacity       = cur===TOTAL-1?'.35':'1';
+  arrN.style.pointerEvents = cur===TOTAL-1?'none':'auto';
+  setTimeout(()=>{
+    document.querySelectorAll('.panel')[cur].querySelectorAll('.rv').forEach(el=>el.classList.add('vis'));
+    if(cur===3&&!twDone){ twDone=true; startTW(); }
+    busy=false;
+  }, 140);
+}
+function go(dir){ goTo(cur+dir); }
+
+/* Rueda / teclado / touch */
+let lastW=0;
+window.addEventListener('wheel', e=>{
+  if(window.innerWidth>768) e.preventDefault();
+  const now=Date.now(); if(now-lastW<820) return; lastW=now;
+  go(e.deltaY>0||e.deltaX>0?1:-1);
+},{passive:false});
+let tx=0,ty=0;
+window.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+window.addEventListener('touchend',e=>{
+  const dx=tx-e.changedTouches[0].clientX, dy=ty-e.changedTouches[0].clientY;
+  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>40) go(dx>0?1:-1);
+},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown'].includes(e.key)) go(1);
+  if(['ArrowLeft','ArrowUp'].includes(e.key))    go(-1);
+});
+
+/* ── Tabs de proyectos ── */
+function switchProj(idx){
+  document.querySelectorAll('.proj-tab').forEach((t,i)=>t.classList.toggle('on',i===idx));
+  document.querySelectorAll('.proj-p').forEach((p,i)=>p.classList.toggle('on',i===idx));
+}
+
+/* ── Typewriter ── */
+const twEl  = document.getElementById('tw');
+const twTxt = "Soy Angel Lozano. Como Tecnólogo en Producción Multimedia, mi vocación vive en la intersección del diseño y la tecnología. Creo firmemente que una identidad visual fuerte y un desarrollo interactivo impecable son la clave para dejar huella en cualquier audiencia.";
+function startTW(){
+  let i=0; twEl.textContent='';
+  const iv=setInterval(()=>{ if(i<twTxt.length) twEl.textContent+=twTxt[i++]; else clearInterval(iv); },22);
+}
+
+/* ── Init: revelar panel 0 ── */
+setTimeout(()=>{
+  document.querySelectorAll('#p0 .rv').forEach(el=>el.classList.add('vis'));
+}, 120);
+</script>
+</body>
+</html>
